@@ -98,9 +98,11 @@ oauth = OAuth()
 tracker = Blueprint('tracker', __name__)
 
 
-def create_app(script_info=None):
+def create_app(script_info=None, config=None):
     app = Flask(__name__)
     app.config.from_object('config')
+    if config:
+        app.config.update(config)
 
     db.init_app(app)
     migrate.init_app(app)
