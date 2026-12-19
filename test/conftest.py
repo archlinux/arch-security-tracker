@@ -1,6 +1,7 @@
 from datetime import datetime
 from functools import wraps
 from re import match
+from threading import get_ident
 from urllib.parse import urlparse
 
 import pytest
@@ -38,8 +39,7 @@ ERROR_INVALID_CHOICE = 'Not a valid choice'
 
 @pytest.fixture(scope="session")
 def app(request):
-    flask_app = create_app()
-    flask_app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
+    flask_app = create_app(config={'SQLALCHEMY_DATABASE_URI': 'sqlite:///:memory:'})
     flask_app.config['TESTING'] = True
     flask_app.config['WTF_CSRF_ENABLED'] = False
     flask_app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -66,8 +66,9 @@ def run_scoped(app, db, client, request):
         connection = db.engine.connect()
         transaction = connection.begin()
 
-        options = dict(bind=connection, binds={})
-        session = db.create_scoped_session(options=options)
+        options = dict(bind=connection, binds={}, scopefunc=get_ident)
+        make_session = getattr(db, 'create_scoped_session', None) or db._make_scoped_session
+        session = make_session(options)
 
         db.session = session
         db.create_all()
