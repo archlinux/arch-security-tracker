@@ -1,5 +1,6 @@
 from re import match
 from re import search
+from types import SimpleNamespace
 
 from wtforms.validators import URL as URLValidator
 from wtforms.validators import ValidationError
@@ -113,15 +114,7 @@ class ValidIssues(object):
 
 
 class ValidURLs(object):
-    def __init__(self):
-        self.message = ERROR_INVALID_URL
-        self.regex = URLValidator().regex
-
-    def fail(self, url):
-        raise ValidationError(self.message.format(url))
-
     def __call__(self, form, field):
-        urls = multiline_to_list(field.data)
-        for url in urls:
-            if not self.regex.match(url):
-                self.fail(url)
+        for url in multiline_to_list(field.data):
+            validator = URLValidator(message=ERROR_INVALID_URL.format(url))
+            validator(form, SimpleNamespace(data=url))
