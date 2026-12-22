@@ -1,4 +1,4 @@
-from authlib.integrations.base_client.errors import AuthlibBaseError
+from authlib.common.errors import AuthlibBaseError
 from flask import redirect
 from flask import render_template
 from flask import request

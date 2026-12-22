@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from authlib.integrations.base_client.errors import AuthlibBaseError
+from authlib.common.errors import AuthlibBaseError
 from flask_login import current_user
 from werkzeug.exceptions import BadRequest
 from werkzeug.exceptions import Forbidden
