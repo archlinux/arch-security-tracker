@@ -1,7 +1,6 @@
 from datetime import datetime
 from functools import wraps
 from re import match
-from threading import get_ident
 from urllib.parse import urlparse
 
 import pytest
@@ -61,25 +60,15 @@ def db(app, request):
 
 
 @pytest.fixture(autouse=True, scope='function')
-def run_scoped(app, db, client, request):
+def run_scoped(app, db, client):
     with app.app_context():
-        connection = db.engine.connect()
-        transaction = connection.begin()
-
-        options = dict(bind=connection, binds={}, scopefunc=get_ident)
-        make_session = getattr(db, 'create_scoped_session', None) or db._make_scoped_session
-        session = make_session(options)
-
-        db.session = session
         db.create_all()
 
         with client:
             yield
 
+        db.session.remove()
         db.drop_all()
-        transaction.rollback()
-        connection.close()
-        session.remove()
 
 
 @pytest.fixture(scope='function')
