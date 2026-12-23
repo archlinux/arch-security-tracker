@@ -9,7 +9,7 @@ requests
 scrypt
 pyalpm
 SQLAlchemy-Continuum
-SQLAlchemy<2.0
+SQLAlchemy
 feedgen
 pytz
 authlib
