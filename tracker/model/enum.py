@@ -12,6 +12,8 @@ from .package import sort_packages
 
 
 class EnumType(SchemaType, TypeDecorator):
+    cache_ok = True
+
     def __init__(self, enum, name):
         self.enum = enum
         self.name = name
